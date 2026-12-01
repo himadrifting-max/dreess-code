@@ -1,0 +1,17 @@
+#Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment 
+.venv/
+venv/
+
+# Local database 
+db.sqlite3
+
+# Secrets 
+.env 
+
+# Generated files
+staticfiles/
+media/
