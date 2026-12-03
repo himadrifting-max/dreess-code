@@ -1,7 +1,8 @@
+
 from django.db import models
 
-
 class Product(models.Model):
+
     CATEGORY_CHOICES = [
         ('Kurti', 'Kurti'),
         ('dress', 'Dress'),
@@ -17,29 +18,59 @@ class Product(models.Model):
         ('other', 'Other'),
     ]
 
-    name = models.CharField(max_length=200)
+    SIZE_TYPE_CHOICES = [
+        ('range', 'Size Range'),
+        ('free', 'Free Size'),
+    ]
 
-    description = models.TextField()
+    name = models.CharField(max_length=200)
 
     price = models.DecimalField(
         max_digits=10,
-        decimal_places=2,
+        decimal_places=2
     )
 
     category = models.CharField(
         max_length=20,
-        choices=CATEGORY_CHOICES,
+        choices=CATEGORY_CHOICES
+    )
+
+    size_type = models.CharField(
+        max_length=10,
+        choices=SIZE_TYPE_CHOICES,
+        null=True,
+        blank=True
+    )
+
+    min_size = models.PositiveSmallIntegerField(
+        blank=True,
+        null=True
+    )
+
+    max_size = models.PositiveSmallIntegerField(
+        blank=True,
+        null=True
     )
 
     image = models.ImageField(
         upload_to='products/',
         blank=True,
-        null=True,
+        null=True
     )
 
     is_available = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def size_display(self):
+        if self.size_type == 'free':
+            return 'FREE SIZE'
+
+        if self.min_size is not None and self.max_size is not None:
+            return f'{self.min_size} - {self.max_size}'
+
+        return 'SIZE NOT SET'
 
     def __str__(self):
         return self.name

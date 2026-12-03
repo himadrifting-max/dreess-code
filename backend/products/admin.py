@@ -1,4 +1,7 @@
+
 from django.contrib import admin
+from django.utils.html import format_html
+
 from .models import Product
 
 @admin.register(Product)
@@ -6,24 +9,55 @@ class ProductAdmin(admin.ModelAdmin):
 
     list_display = (
         'name',
-        'category',
+        'image_preview',
         'price',
+        'category',
+        'size_display',
         'is_available',
         'created_at',
     )
 
     list_filter = (
         'category',
+        'size_type',
+        'is_available',
+        'created_at',
+    )
+
+    search_fields = ('name',)
+
+    list_editable = (
+        'price',
         'is_available',
     )
 
-search_fields = (
-    'name',
-    'description',
-)
+    ordering = ('-created_at',)
 
-list_editable = (
-    'price',
-    'is_available',
-)
-# Register your models here.
+    readonly_fields = (
+        'created_at',
+        'image_preview',
+    )
+
+    fields = (
+        'name',
+        'price',
+        'category',
+        'size_type',
+        'min_size',
+        'max_size',
+        'image',
+        'image_preview',
+        'is_available',
+        'created_at',
+    )
+
+    @admin.display(description='Product Image')
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" width="80" height="100" '
+                'style="object-fit: cover; border-radius: 6px;" />',
+                obj.image.url
+            )
+
+        return 'No image'
