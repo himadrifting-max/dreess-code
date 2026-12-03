@@ -1,72 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dreess Code</title>
+
+    <meta name="theme-color" content="#fbf8f2">
+    <meta name="description"
+        content="Dreess Code is a women's clothing boutique from Kolkata. Browse the collection and order on WhatsApp.">
+
+    <title>Dreess Code | Women's Boutique, Kolkata</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="images/logo.1.png"
+    <link rel="icon" href="images/logo.1.png">
 </head>
+
 <body>
+
     <header>
-        <a href="#hero" class="brand">
-    <img src="images/logo.png" alt="Dreess Code logo">
-    <h1>Dreess Code</h1>
-</a>
-        <nav>
-            <ul>
-                <li><a href="#hero">Home</a></li>
-                <li><a href="#products">Products</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
+        <div class="container header-inner">
+
+            <a href="#hero" class="brand">
+                <img src="images/logo.png" alt="Dreess Code logo">
+
+                <span class="brand-text">
+                    <span class="brand-name">Dreess Code</span>
+                    <span class="brand-tag">Women's boutique</span>
+                </span>
+            </a>
+
+            <button class="nav-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="site-nav"
+                aria-label="Open menu">
+
+                <span></span>
+                <span></span>
+
+            </button>
+
+            <nav id="site-nav" aria-label="Main navigation">
+
+                <ul>
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#reviews">Reviews</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+
+            </nav>
+
+        </div>
     </header>
 
+
     <main>
+
+        <!-- HERO -->
+
         <section id="hero">
-            <h2>Discover Your Perfect Look</h2>
-            <p>Shop the latest trends and elevate your style.</p>
+
+            <div class="container hero-inner">
+
+                <div class="hero-copy">
+
+                    <h1>Discover your perfect look</h1>
+
+                    <p class="hero-lead">
+                        Dreess Code is a women's clothing boutique run by a fashion designer from Kolkata.
+                        Browse the collection, then message us on WhatsApp to enquire or order.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a class="btn" href="#products">
+                            Browse the collection
+                        </a>
+
+                        <a class="btn btn-outline"
+                            href="https://wa.me/919875496874"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            Message us on WhatsApp
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="hero-media">
+
+                    <img src="images/banner.png"
+                        alt="Dreess Code featured collection">
+
+                </div>
+
+            </div>
+
         </section>
 
-        <section id="products">
-            <h2>Our Products</h2>
-            <p>Check out our latest collection!</p>
-            <div id="product-list"></div>
+
+        <!-- PRODUCTS -->
+
+        <section id="products" class="section">
+
+            <div class="container">
+
+                <div class="section-head">
+
+                    <h2>Our Collection</h2>
+
+                    <p>
+                        Browse our latest pieces. Found something you love?
+                        Message us on WhatsApp to enquire or order.
+                    </p>
+
+                </div>
+
+                <div id="product-list" aria-live="polite"></div>
+
+            </div>
+
         </section>
 
-        <section id="about">
-            <h2>About Us</h2>
-            <p>I am a fashion designer from Kolkata, passionate about helping customers find their perfect look.
-            <br> I have studied Fashion Designing from NIFT Kolkata, and today I work full-time while running my own boutique, Dreess Code on the side!!</br></p>
+
+        <!-- CUSTOMER REVIEWS -->
+
+        <section id="reviews" class="section" hidden>
+
+            <div class="container">
+
+                <div class="section-head">
+
+                    <h2>What Our Customers Say</h2>
+
+                    <p>Kind words from our customers.</p>
+
+                </div>
+
+                <div class="carousel"
+                    id="review-carousel"
+                    role="region"
+                    aria-roledescription="carousel"
+                    aria-label="Customer testimonials">
+
+                    <div id="review-list"></div>
+
+                    <div class="carousel-controls"
+                        id="review-controls">
+
+                        <button class="carousel-btn"
+                            id="review-prev"
+                            type="button"
+                            aria-label="Previous review">
+
+                            &lsaquo;
+
+                        </button>
+
+                        <div class="carousel-dots"
+                            id="review-dots">
+                        </div>
+
+                        <button class="carousel-btn"
+                            id="review-next"
+                            type="button"
+                            aria-label="Next review">
+
+                            &rsaquo;
+
+                        </button>
+
+                        <button class="carousel-btn carousel-pause"
+                            id="review-pause"
+                            type="button"
+                            aria-label="Pause automatic rotation">
+
+                            Pause
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </section>
-        <section id ="reviews" hidden"
-             <h2> What Our Customers Say</h2>
-             <div id="review-list"></div>
-    </section>
+
+
+        <!-- ABOUT -->
+
+        <section id="about" class="section">
+
+            <div class="container about-inner">
+
+                <div class="about-aside">
+
+                    <h2>About Us</h2>
+
+                </div>
+
+                <div class="about-body">
+
+                    <p class="about-lead">
+                        Hello, I'm a fashion designer from Kolkata,
+                        and I love helping every customer find her perfect look.
+                    </p>
+
+                    <p class="about-text">
+                        I studied Fashion Designing at NIFT Kolkata.
+                        Today I work full-time while running my own boutique,
+                        Dreess Code, on the side.
+
+                        If you have a question about a piece, a size
+                        or availability, just message me on WhatsApp.
+                    </p>
+
+                    <dl class="about-facts">
+
+                        <div>
+                            <dt>Based in</dt>
+                            <dd>Kolkata</dd>
+                        </div>
+
+                        <div>
+                            <dt>Studied</dt>
+                            <dd>Fashion Designing</dd>
+                        </div>
+
+                        <div>
+                            <dt>Institute</dt>
+                            <dd>NIFT Kolkata</dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </section>
+
     </main>
 
+
+    <!-- CONTACT -->
+
     <footer id="contact">
-        <h2>Contact us on WhatsApp and Instagram for more products!</h2>
-        <p>Get in touch with us today!</p>
-        <div class="social-links">
-    <a href="https://wa.me/919875496874" target="_blank" rel="noopener noreferrer">
-        <img src="images/whatsapp.png" alt="WhatsApp">
-    </a>
-    <a href="https://www.instagram.com/dreess_code_by_sonia/" target="_blank" rel="noopener noreferrer">
-        <img src="images/instagram.png" alt="Instagram">
-    </a>
-</div>
+
+        <div class="container">
+
+            <div class="contact-inner">
+
+                <h2>Let's find your perfect piece</h2>
+
+                <p>
+                    Contact us on WhatsApp for sizes, availability and orders,
+                    or follow us on Instagram for more products.
+                </p>
+
+                <div class="social-links">
+
+                    <a class="contact-card"
+                        href="https://wa.me/919875496874"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        <img src="images/whatsapp.png" alt="">
+
+                        <span class="contact-card-text">
+
+                            <span class="contact-label">WhatsApp</span>
+
+                            <span class="contact-detail">
+                                +91 98754 96874
+                            </span>
+
+                        </span>
+
+                    </a>
+
+
+                    <a class="contact-card"
+                        href="https://www.instagram.com/dreess_code_by_sonia/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        <img src="images/instagram.png" alt="">
+
+                        <span class="contact-card-text">
+
+                            <span class="contact-label">Instagram</span>
+
+                            <span class="contact-detail">
+                                @dreess_code_by_sonia
+                            </span>
+
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <span>
+                    &copy; <span id="year">2026</span> Dreess Code
+                </span>
+
+                <span>Kolkata, India</span>
+
+            </div>
+
+        </div>
+
     </footer>
-<div id="lightbox" class="lightbox">
-    <button class="lb-close" aria-label="Close">&times;</button>
-    <button class="lb-prev" aria-label="Previous">&#10094;</button>
-    <img id="lb-image" src="" alt="">
-    <button class="lb-next" aria-label="Next Picture">&#10095;</button>
-</div>
+
+
+    <!-- LIGHTBOX -->
+
+    <div id="lightbox"
+        class="lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Photo viewer">
+
+        <button class="lb-close" aria-label="Close">
+            &times;
+        </button>
+
+        <button class="lb-prev" aria-label="Previous">
+            &#10094;
+        </button>
+
+        <img id="lb-image" src="" alt="">
+
+        <button class="lb-next" aria-label="Next picture">
+            &#10095;
+        </button>
+
+    </div>
+
+
     <script src="script.js"></script>
+
 </body>
 </html>
