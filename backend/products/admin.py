@@ -7,6 +7,9 @@ from .models import Product
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
 
+    class Media:
+        js = ('products/js/product_size.js',)
+
     list_display = (
         'name',
         'image_preview',
