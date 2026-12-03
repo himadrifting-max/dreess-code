@@ -23,8 +23,30 @@ const SOLD_WORDS = ["yes", "true", "1", "sold"];
 // Add genuine customer testimonials here.
 // Customers' names should only be displayed with permission.
 
-const REVIEWS = [];
-
+const REVIEWS = [
+  {
+    text: "Ki darun esechhe dress ta, vision khusi ❤️❤️❤️❤️ Thank you 😊"
+  },
+  {
+    text: "I really liked the dress..the fitting, the fabric quality, everything was excellent... Thank you 🥰"
+  },
+  {
+    text: "Thanks sonia for this skirt. Metarial darun and comfortable"
+  },
+  {
+    text: "Ei dress duto ami nechi Soonia Majumder Ghosh dir kach theke. Akhon amar western collection manei soonia di. Collection r quality dutoi khub valo.. jara akhono dir collection naoni just nie falo 😍😍😍"
+  },
+  {
+    text: "Ami eta niyechee #sreenika offline exhibition western dress queen Soonia Majumder Ghosh dir theke durdanto quality superb collection kichu bolar bsi eto valo jotpot book karo. Thanks di eto sundar ekta dress debar janya aro nebo pore."
+  },
+  {
+    text: "Seriously it was looking fab. Thankyou di for being my last mint saviour 🫶",
+    author: "Nishu Rewani"
+  },
+  {
+    text: "I bought this beautiful pink suit from Dress Code, and I absolutely loved it! ❤️ Today, our kitty party theme was Pink, and this outfit was just perfect for the occasion. The suit was elegant, beautiful, and comfortable. I received so many compliments, and everyone loved the look! 🩷 A big thank you to Soniya for such a lovely outfit and for making my day even more special. Highly recommended! 💕"
+  }
+];
 
 // PAGE ELEMENTS
 
