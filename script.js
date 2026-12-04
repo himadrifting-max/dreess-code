@@ -1,1199 +1,731 @@
 // ======================================================
-// DREESS CODE - MAIN JAVASCRIPT
+// DREESS CODE — MAIN JAVASCRIPT
+// Part 1 of 2
 // ======================================================
 
+// ------------------------------------------------------
+// 1. SETTINGS
+// ------------------------------------------------------
 
-// SETTINGS
-
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTqTKyebVGjmmHyliQ9FNPBBqU3CC7hKgeiQm9tt3gYE4EFrXivCvSd2MNM5F-syrNeYTTt96ZFrlQ-/pub?output=csv";
-
+const API_URL = "http://127.0.0.1:8000/api/products/";
 const WHATSAPP_NUMBER = "919875496874";
-
-const PRODUCT_IMAGE_FOLDER = "images/";
-
-const REVIEW_IMAGE_FOLDER = "images/reviews/";
 
 const REVIEW_ROTATE_MS = 6000;
 
-const SOLD_WORDS = ["yes", "true", "1", "sold"];
-
-
-// REVIEWS
-
-// Add genuine customer testimonials here.
-// Customers' names should only be displayed with permission.
+// ------------------------------------------------------
+// 2. CUSTOMER REVIEWS
+// ------------------------------------------------------
 
 const REVIEWS = [
-  {
-    text: "Ki darun esechhe dress ta, vision khusi ❤️❤️❤️❤️ Thank you 😊"
-  },
-  {
-    text: "I really liked the dress..the fitting, the fabric quality, everything was excellent... Thank you 🥰"
-  },
-  {
-    text: "Thanks sonia for this skirt. Metarial darun and comfortable"
-  },
-  {
-    text: "Ei dress duto ami nechi Soonia Majumder Ghosh dir kach theke. Akhon amar western collection manei soonia di. Collection r quality dutoi khub valo.. jara akhono dir collection naoni just nie falo 😍😍😍"
-  },
-  {
-    text: "Ami eta niyechee #sreenika offline exhibition western dress queen Soonia Majumder Ghosh dir theke durdanto quality superb collection kichu bolar bsi eto valo jotpot book karo. Thanks di eto sundar ekta dress debar janya aro nebo pore."
-  },
-  {
-    text: "Seriously it was looking fab. Thankyou di for being my last mint saviour 🫶",
-    author: "Nishu Rewani"
-  },
-  {
-    text: "I bought this beautiful pink suit from Dress Code, and I absolutely loved it! ❤️ Today, our kitty party theme was Pink, and this outfit was just perfect for the occasion. The suit was elegant, beautiful, and comfortable. I received so many compliments, and everyone loved the look! 🩷 A big thank you to Soniya for such a lovely outfit and for making my day even more special. Highly recommended! 💕"
-  }
+    {
+        text: "Ki darun esechhe dress ta, vision khusi ❤️❤️❤️❤️ Thank you 😊"
+    },
+    {
+        text: "I really liked the dress..the fitting, the fabric quality, everything was excellent... Thank you 🥰"
+    },
+    {
+        text: "Thanks sonia for this skirt. Metarial darun and comfortable"
+    },
+    {
+        text: "Ei dress duto ami nechi Soonia Majumder Ghosh dir kach theke. Akhon amar western collection manei soonia di. Collection r quality dutoi khub valo.. jara akhono dir collection naoni just nie falo 😍😍😍"
+    },
+    {
+        text: "Ami eta niyechee #sreenika offline exhibition western dress queen Soonia Majumder Ghosh dir theke durdanto quality superb collection kichu bolar bsi eto valo jotpot book karo. Thanks di eto sundar ekta dress debar janya aro nebo pore."
+    },
+    {
+        text: "Seriously it was looking fab. Thankyou di for being my last mint saviour 🫶",
+        author: "Nishu Rewani"
+    },
+    {
+        text: "I bought this beautiful pink suit from Dress Code, and I absolutely loved it! ❤️ Today, our kitty party theme was Pink, and this outfit was just perfect for the occasion. The suit was elegant, beautiful, and comfortable. I received so many compliments, and everyone loved the look! 🩷 A big thank you to Soniya for such a lovely outfit and for making my day even more special. Highly recommended! 💕"
+    }
 ];
 
-// PAGE ELEMENTS
+// ------------------------------------------------------
+// 3. PAGE ELEMENTS
+// ------------------------------------------------------
 
-const list = document.getElementById("product-list");
-
+const productList = document.getElementById("product-list");
 const reviewSection = document.getElementById("reviews");
-
 const reviewList = document.getElementById("review-list");
 
 const lightbox = document.getElementById("lightbox");
-
-const lbImage = document.getElementById("lb-image");
+const lightboxImage = document.getElementById("lb-image");
 
 const siteHeader = document.querySelector("header");
-
 const navToggle = document.querySelector(".nav-toggle");
 
 let products = [];
 
+// ------------------------------------------------------
+// 4. SMALL HELPER FUNCTIONS
+// ------------------------------------------------------
 
-// ======================================================
-// HELPERS
-// ======================================================
+// Prevent unsafe HTML from being inserted into the page.
 
-
-// Escape HTML to prevent unsafe content insertion.
-
-function esc(text) {
-
-    return String(text ?? "").replace(/[&<>"']/g, ch => ({
-
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-
-    }[ch]));
-
+    })[character]);
 }
 
-
-// Image paths.
-
-function imagePath(file, folder) {
-
-    if (/^https?:\/\//i.test(file)) {
-        return file;
-    }
-
-    return folder + file;
-
-}
-
-
-// Indian price formatting.
+// Format prices using the Indian numbering system.
 
 function formatPrice(price) {
+    const cleaned = String(price ?? "").replace(/,/g, "");
 
-    const digits = String(price).replace(/,/g, "");
-
-    if (!/^\d+(\.\d+)?$/.test(digits)) {
+    if (!/^\d+(\.\d+)?$/.test(cleaned)) {
         return price;
     }
 
-    return Number(digits).toLocaleString("en-IN", {
-
-        minimumFractionDigits: digits.includes(".") ? 2 : 0
-
+    return Number(cleaned).toLocaleString("en-IN", {
+        minimumFractionDigits: cleaned.includes(".") ? 2 : 0
     });
-
 }
 
+// Django returns image URLs. Keep absolute URLs unchanged.
 
-// CSV parser.
+function getImageURL(image) {
+    if (!image) return "";
 
-function parseCSV(text) {
-
-    const rows = [];
-
-    let row = [];
-
-    let field = "";
-
-    let inQuotes = false;
-
-
-    for (let i = 0; i < text.length; i++) {
-
-        const c = text[i];
-
-        if (inQuotes) {
-
-            if (c === '"' && text[i + 1] === '"') {
-
-                field += '"';
-                i++;
-
-            }
-
-            else if (c === '"') {
-
-                inQuotes = false;
-
-            }
-
-            else {
-
-                field += c;
-
-            }
-
-        }
-
-        else if (c === '"') {
-
-            inQuotes = true;
-
-        }
-
-        else if (c === ",") {
-
-            row.push(field);
-            field = "";
-
-        }
-
-        else if (c === "\n" || c === "\r") {
-
-            if (c === "\r" && text[i + 1] === "\n") {
-                i++;
-            }
-
-            row.push(field);
-
-            rows.push(row);
-
-            row = [];
-
-            field = "";
-
-        }
-
-        else {
-
-            field += c;
-
-        }
-
+    if (/^https?:\/\//i.test(image)) {
+        return image;
     }
 
-
-    if (field !== "" || row.length) {
-
-        row.push(field);
-
-        rows.push(row);
-
-    }
-
-    return rows;
-
+    return image;
 }
 
-
-// ======================================================
-// SIZE DISPLAY
-// ======================================================
-
-
-// Supports:
-// SIZE: 30 - 56
-// FREE SIZE
-//
-// Also supports the older Google Sheets "sizes" column.
+// Display the size exactly as entered in Django.
 
 function getSizeDisplay(product) {
+    if (product.size) {
+        return product.size;
+    }
 
     if (product.size_type === "free") {
-
         return "FREE SIZE";
-
     }
 
-
-    if (product.size_type === "range") {
-
-        if (
-            product.min_size !== null &&
-            product.min_size !== undefined &&
-            product.max_size !== null &&
-            product.max_size !== undefined
-        ) {
-
-            return `SIZE: ${product.min_size} - ${product.max_size}`;
-
-        }
-
+    if (
+        product.min_size !== null &&
+        product.min_size !== undefined &&
+        product.max_size !== null &&
+        product.max_size !== undefined
+    ) {
+        return `SIZE: ${product.min_size} - ${product.max_size}`;
     }
-
-
-    // Compatibility with existing Google Sheets data.
 
     if (product.sizes) {
-
         return `SIZE: ${product.sizes}`;
-
     }
 
-
     return "";
-
 }
 
+// ------------------------------------------------------
+// 5. FRIENDLY MESSAGE HELPER
+// ------------------------------------------------------
 
-// ======================================================
-// MOBILE NAVIGATION
-// ======================================================
+function showMessage(message, buttonText = "", buttonAction = null) {
+    if (!productList) return;
 
+    productList.innerHTML = `
+        <div class="catalogue-message">
+            <p>${escapeHTML(message)}</p>
 
-function setNav(open) {
+            ${
+                buttonText
+                    ? `<button class="btn btn-outline" id="message-action">
+                        ${escapeHTML(buttonText)}
+                       </button>`
+                    : ""
+            }
+        </div>
+    `;
 
+    const actionButton = document.getElementById("message-action");
+
+    if (actionButton && buttonAction) {
+        actionButton.addEventListener("click", buttonAction);
+    }
+}
+
+// ------------------------------------------------------
+// 6. MOBILE NAVIGATION
+// ------------------------------------------------------
+
+function setNav(isOpen) {
     if (!siteHeader || !navToggle) return;
 
-    siteHeader.classList.toggle("nav-open", open);
+    siteHeader.classList.toggle("nav-open", isOpen);
 
-    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-expanded", String(isOpen));
 
     navToggle.setAttribute(
         "aria-label",
-        open ? "Close menu" : "Open menu"
+        isOpen ? "Close menu" : "Open menu"
     );
-
 }
 
-
 if (siteHeader && navToggle) {
-
     navToggle.addEventListener("click", () => {
-
-        setNav(!siteHeader.classList.contains("nav-open"));
-
+        const currentlyOpen = siteHeader.classList.contains("nav-open");
+        setNav(!currentlyOpen);
     });
-
 
     const siteNav = document.getElementById("site-nav");
 
     if (siteNav) {
-
-        siteNav.addEventListener("click", e => {
-
-            if (e.target.closest("a")) {
+        siteNav.addEventListener("click", event => {
+            if (event.target.closest("a")) {
                 setNav(false);
             }
-
         });
-
     }
 
-
-    document.addEventListener("keydown", e => {
-
-        if (e.key === "Escape") {
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
             setNav(false);
         }
-
     });
 
-
-    document.addEventListener("click", e => {
-
-        if (!siteHeader.contains(e.target)) {
+    document.addEventListener("click", event => {
+        if (!siteHeader.contains(event.target)) {
             setNav(false);
         }
-
     });
-
 
     window.addEventListener("resize", () => {
-
         if (window.innerWidth >= 860) {
             setNav(false);
         }
-
     });
-
 }
 
-
-// ======================================================
-// LOAD PRODUCTS
-// ======================================================
-
+// ------------------------------------------------------
+// 7. CONNECT TO DJANGO
+// ------------------------------------------------------
 
 async function loadProducts() {
+    if (!productList) return;
 
-    if (!list) return;
-
-    list.innerHTML =
-        '<p class="catalogue-message">Loading our collection...</p>';
-
+    showMessage("✨ Bringing our latest collection to you...");
 
     try {
+        const response = await fetch(API_URL);
 
-        const res = await fetch(SHEET_URL);
-
-        if (!res.ok) {
-            throw new Error("Could not load products.");
+        if (!response.ok) {
+            throw new Error(`Server responded with ${response.status}`);
         }
 
+        const data = await response.json();
 
-        const rows = parseCSV(await res.text());
-
-        if (!rows.length) {
-            throw new Error("No product data found.");
+        if (!Array.isArray(data)) {
+            throw new Error("The API did not return a product list.");
         }
 
+        products = data.map(product => ({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            category: product.category,
+            categoryDisplay: product.category_display,
+            size: product.size,
 
-        const head = rows[0].map(h => h.trim().toLowerCase());
+            // Django: is_available = true means the item is available.
+            sold: !product.is_available,
 
+            // Support the current single-image API.
+            // We can expand this when the backend supports multiple images.
+            images: product.image
+                ? [getImageURL(product.image)]
+                : []
+        })).filter(product => product.name);
 
-        products = rows.slice(1).map(r => {
-
-            const get = key => {
-
-                const index = head.indexOf(key);
-
-                return index >= 0 ? (r[index] || "").trim() : "";
-
-            };
-
-
-            const minSize = get("min_size");
-
-            const maxSize = get("max_size");
-
-
-            return {
-
-                name: get("name"),
-
-                price: get("price"),
-
-                size_type: get("size_type"),
-
-                min_size: minSize === "" ? null : minSize,
-
-                max_size: maxSize === "" ? null : maxSize,
-
-                sizes: get("sizes"),
-
-                sold: SOLD_WORDS.includes(
-                    get("sold").toLowerCase()
-                ),
-
-                images: ["image1", "image2", "image3"]
-
-                    .map(get)
-
-                    .filter(Boolean)
-
-                    .map(file => imagePath(file, PRODUCT_IMAGE_FOLDER))
-
-            };
-
-        }).filter(p => p.name && p.images.length);
-
+        console.log("Dreess Code products:", products);
 
         renderProducts();
 
+    } catch (error) {
+        console.error("Django connection error:", error);
+
+        showMessage(
+            "We couldn't load the collection just now. Please try again!",
+            "Try again ↻",
+            loadProducts
+        );
     }
-
-
-    catch (err) {
-
-        console.error("Product loading error:", err);
-
-        list.innerHTML = `
-            <p class="catalogue-message">
-                Couldn't load the collection right now.
-                Please refresh, or message us on WhatsApp.
-            </p>
-        `;
-
-    }
-
 }
 
-
-// ======================================================
-// RENDER PRODUCTS
-// ======================================================
-
+// ------------------------------------------------------
+// 8. DISPLAY PRODUCTS
+// ------------------------------------------------------
 
 function renderProducts() {
+    if (!productList) return;
 
-    if (!list) return;
-
-
-    if (!products.length) {
-
-        list.innerHTML = `
-            <p class="catalogue-message">
-                New pieces are coming soon!
-            </p>
-        `;
-
+    if (products.length === 0) {
+        showMessage("Our collection is getting ready. Check back soon! 💛");
         return;
-
     }
 
-
-    list.innerHTML = products.map((product, index) => {
-
+    productList.innerHTML = products.map((product, index) => {
         const message = encodeURIComponent(
-            `Hi, I'd like to enquire about ${product.name}.`
+            `Hi! I'd like to enquire about ${product.name}.`
         );
 
-
-        const link =
+        const whatsappLink =
             `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
-
-
-        const thumbs = product.images.length > 1
-
-            ? `
-                <div class="thumbs">
-
-                    ${product.images.map((src, i) => `
-
-                        <img
-                            class="${i === 0 ? "active" : ""}"
-                            src="${esc(src)}"
-                            alt="${esc(product.name)} photo ${i + 1}"
-                            data-photo="${i}"
-                            loading="lazy"
-                        >
-
-                    `).join("")}
-
-                </div>
-            `
-
-            : "";
-
 
         const sizeDisplay = getSizeDisplay(product);
 
-
-        const sizes = sizeDisplay
-
-            ? `
-                <div class="sizes">
-
-                    <span class="sizes-label">
-                        ${esc(sizeDisplay)}
-                    </span>
-
-                </div>
-            `
-
+        const priceHTML = product.price
+            ? `<p class="price">₹${escapeHTML(formatPrice(product.price))}</p>`
             : "";
 
-
-        const price = product.price
-
-            ? `
-                <p class="price">
-                    ₹${esc(formatPrice(product.price))}
-                </p>
-            `
-
+        const sizeHTML = sizeDisplay
+            ? `<div class="sizes">
+                   <span class="sizes-label">${escapeHTML(sizeDisplay)}</span>
+               </div>`
             : "";
 
+        const imageHTML = product.images.length
+            ? `<img
+                    class="main-img"
+                    src="${escapeHTML(product.images[0])}"
+                    alt="${escapeHTML(product.name)}"
+                    data-photo="0"
+                    loading="lazy"
+                    data-product-index="${index}"
+               >`
+            : `<div class="product-image-placeholder">
+                   <span>Photo coming soon ✨</span>
+               </div>`;
 
-        const button = product.sold
-
-            ? `
-                <span class="btn sold-btn" aria-disabled="true">
-                    Sold out
-                </span>
-            `
-
-            : `
-                <a
+        const actionHTML = product.sold
+            ? `<span class="btn sold-btn" aria-disabled="true">Sold out</span>`
+            : `<a
                     class="btn btn-outline"
-                    href="${link}"
+                    href="${whatsappLink}"
                     target="_blank"
                     rel="noopener noreferrer"
-                >
-                    Enquire on WhatsApp
-                </a>
-            `;
-
+               >Enquire on WhatsApp</a>`;
 
         return `
-
             <article
                 class="card${product.sold ? " sold" : ""}"
                 data-product="${index}"
             >
-
                 <div class="card-media">
-
                     ${product.sold
                         ? '<span class="sold-badge">Sold out</span>'
                         : ""
                     }
 
-                    <img
-                        class="main-img"
-                        src="${esc(product.images[0])}"
-                        alt="${esc(product.name)}"
-                        data-photo="0"
-                        loading="lazy"
-                    >
-
+                    ${imageHTML}
                 </div>
-
-
-                ${thumbs}
-
 
                 <div class="card-body">
-
-                    <h3>${esc(product.name)}</h3>
-
-                    ${price}
-
-                    ${sizes}
+                    <h3>${escapeHTML(product.name)}</h3>
+                    ${priceHTML}
+                    ${sizeHTML}
 
                     <div class="card-action">
-
-                        ${button}
-
+                        ${actionHTML}
                     </div>
-
                 </div>
-
             </article>
-
         `;
-
     }).join("");
 
-
     setupReveal();
-
 }
 
-
 // ======================================================
-// PRODUCT IMAGE INTERACTION
+// DREESS CODE — MAIN JAVASCRIPT
+// Part 2 of 2
 // ======================================================
 
+// ------------------------------------------------------
+// 9. PRODUCT IMAGE INTERACTIONS
+// ------------------------------------------------------
 
-if (list) {
+if (productList) {
+    productList.addEventListener("click", event => {
+        const image = event.target.closest(".main-img");
 
-    list.addEventListener("click", e => {
+        if (!image) return;
 
-        const img = e.target.closest("img");
-
-        const card = img && img.closest(".card");
-
+        const card = image.closest(".card");
         if (!card) return;
 
+        const productIndex = Number(card.dataset.product);
+        const product = products[productIndex];
 
-        const main = card.querySelector(".main-img");
+        if (!product || !product.images.length) return;
 
-
-        if (img.closest(".thumbs")) {
-
-            main.src = img.src;
-
-            main.dataset.photo = img.dataset.photo;
-
-
-            card.querySelectorAll(".thumbs img").forEach(t => {
-
-                t.classList.toggle("active", t === img);
-
-            });
-
-        }
-
-
-        else if (img === main) {
-
-            openLightbox(
-                products[card.dataset.product].images,
-                Number(main.dataset.photo)
-            );
-
-        }
-
+        openLightbox(product.images, 0);
     });
-
 }
 
-
-// ======================================================
-// CUSTOMER REVIEWS
-// ======================================================
-
+// ------------------------------------------------------
+// 10. CUSTOMER REVIEW CAROUSEL
+// ------------------------------------------------------
 
 function renderReviews() {
-
-    const reviews = REVIEWS.filter(r =>
-        typeof r === "string" || (r && r.text)
-    );
-
-
-    if (!reviews.length || !reviewSection || !reviewList) {
+    if (!reviewSection || !reviewList || REVIEWS.length === 0) {
         return;
     }
 
+    reviewList.innerHTML = REVIEWS.map(review => {
+        const text = typeof review === "string"
+            ? review
+            : review.text;
 
-    const shotPaths = [];
-
-
-    reviewList.innerHTML = reviews.map(item => {
-
-        if (typeof item === "string") {
-
-            const src = imagePath(item, REVIEW_IMAGE_FOLDER);
-
-            const n = shotPaths.push(src) - 1;
-
-
-            return `
-
-                <figure class="review-slide review-shot">
-
-                    <img
-                        src="${esc(src)}"
-                        alt="Customer review ${n + 1}"
-                        data-index="${n}"
-                        loading="lazy"
-                    >
-
-                </figure>
-
-            `;
-
-        }
-
-
-        const author = item.author
-
-            ? `<figcaption>${esc(item.author)}</figcaption>`
-
+        const author = typeof review === "object" && review.author
+            ? `<figcaption>${escapeHTML(review.author)}</figcaption>`
             : "";
 
-
         return `
-
             <figure class="review-slide">
-
                 <blockquote>
-                    ${esc(item.text)}
+                    ${escapeHTML(text)}
                 </blockquote>
-
                 ${author}
-
             </figure>
-
         `;
-
     }).join("");
-
 
     reviewSection.hidden = false;
 
+    const carousel = document.getElementById("review-carousel");
+    const previousButton = document.getElementById("review-prev");
+    const nextButton = document.getElementById("review-next");
+    const dotsBox = document.getElementById("review-dots");
+    const pauseButton = document.getElementById("review-pause");
 
     const slides = [...reviewList.children];
 
-    const carousel = document.getElementById("review-carousel");
+    if (!carousel || slides.length === 0) return;
 
-    const controls = document.getElementById("review-controls");
+    let currentSlide = 0;
+    let rotationTimer = null;
+    let paused = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    const dotsBox = document.getElementById("review-dots");
+    // Create one navigation dot for each review.
 
-    const pauseBtn = document.getElementById("review-pause");
-
-
-    if (!carousel || !controls || !dotsBox || !pauseBtn) {
-        return;
+    if (dotsBox) {
+        dotsBox.innerHTML = slides.map((_, index) => `
+            <button
+                type="button"
+                aria-label="Show customer review ${index + 1}"
+            ></button>
+        `).join("");
     }
 
+    const dots = dotsBox ? [...dotsBox.children] : [];
 
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
+    function showSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
 
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === currentSlide);
 
-    let current = 0;
-
-    let timer = null;
-
-    let userPaused = reducedMotion.matches;
-
-
-    dotsBox.innerHTML = slides.map((_, i) => `
-
-        <button
-            type="button"
-            aria-label="Show review ${i + 1}"
-        ></button>
-
-    `).join("");
-
-
-    const dots = [...dotsBox.children];
-
-
-    function show(n) {
-
-        current = (n + slides.length) % slides.length;
-
-
-        slides.forEach((el, i) => {
-
-            el.classList.toggle("active", i === current);
-
-            el.setAttribute(
+            slide.setAttribute(
                 "aria-hidden",
-                String(i !== current)
+                String(i !== currentSlide)
             );
-
         });
-
 
         dots.forEach((dot, i) => {
-
-            dot.classList.toggle("active", i === current);
-
-            dot.setAttribute(
-                "aria-current",
-                i === current ? "true" : "false"
-            );
-
+            dot.classList.toggle("active", i === currentSlide);
         });
-
     }
 
-
-    function stop() {
-
-        clearInterval(timer);
-
-        timer = null;
-
+    function stopRotation() {
+        clearInterval(rotationTimer);
+        rotationTimer = null;
     }
 
+    function startRotation() {
+        stopRotation();
 
-    function start() {
-
-        stop();
-
-
-        if (
-            slides.length < 2 ||
-            userPaused ||
-            document.hidden
-        ) {
-
+        if (slides.length < 2 || paused || document.hidden) {
             return;
-
         }
 
-
-        timer = setInterval(() => {
-
-            show(current + 1);
-
+        rotationTimer = setInterval(() => {
+            showSlide(currentSlide + 1);
         }, REVIEW_ROTATE_MS);
-
     }
-
 
     function updatePauseButton() {
+        if (!pauseButton) return;
 
-        pauseBtn.textContent = userPaused ? "Play" : "Pause";
+        pauseButton.textContent = paused ? "Play" : "Pause";
 
-        pauseBtn.setAttribute(
+        pauseButton.setAttribute(
             "aria-label",
-            userPaused
-                ? "Start automatic rotation"
-                : "Pause automatic rotation"
+            paused ? "Start review rotation" : "Pause review rotation"
         );
-
     }
 
+    if (previousButton) {
+        previousButton.addEventListener("click", () => {
+            showSlide(currentSlide - 1);
+            startRotation();
+        });
+    }
 
-    document.getElementById("review-prev").addEventListener(
-        "click",
-        () => {
+    if (nextButton) {
+        nextButton.addEventListener("click", () => {
+            showSlide(currentSlide + 1);
+            startRotation();
+        });
+    }
 
-            show(current - 1);
+    if (dotsBox) {
+        dotsBox.addEventListener("click", event => {
+            const clickedDot = event.target.closest("button");
+            const index = dots.indexOf(clickedDot);
 
-            start();
+            if (index !== -1) {
+                showSlide(index);
+                startRotation();
+            }
+        });
+    }
 
-        }
-    );
+    if (pauseButton) {
+        pauseButton.addEventListener("click", () => {
+            paused = !paused;
+            updatePauseButton();
+            startRotation();
+        });
+    }
 
+    // Pause when visitors hover over or focus the carousel.
 
-    document.getElementById("review-next").addEventListener(
-        "click",
-        () => {
-
-            show(current + 1);
-
-            start();
-
-        }
-    );
-
-
-    dotsBox.addEventListener("click", e => {
-
-        const i = dots.indexOf(e.target.closest("button"));
-
-        if (i >= 0) {
-
-            show(i);
-
-            start();
-
-        }
-
-    });
-
-
-    pauseBtn.addEventListener("click", () => {
-
-        userPaused = !userPaused;
-
-        updatePauseButton();
-
-        start();
-
-    });
-
-
-    carousel.addEventListener("mouseenter", stop);
-
-    carousel.addEventListener("mouseleave", start);
-
-    carousel.addEventListener("focusin", stop);
-
-    carousel.addEventListener("focusout", start);
-
+    carousel.addEventListener("mouseenter", stopRotation);
+    carousel.addEventListener("mouseleave", startRotation);
+    carousel.addEventListener("focusin", stopRotation);
+    carousel.addEventListener("focusout", startRotation);
 
     document.addEventListener("visibilitychange", () => {
-
-        document.hidden ? stop() : start();
-
+        if (document.hidden) {
+            stopRotation();
+        } else {
+            startRotation();
+        }
     });
 
-
-    // Mobile swipe.
+    // Mobile swipe support.
 
     let touchStartX = 0;
 
-
-    carousel.addEventListener("touchstart", e => {
-
-        touchStartX = e.changedTouches[0].clientX;
-
+    carousel.addEventListener("touchstart", event => {
+        touchStartX = event.changedTouches[0].clientX;
     }, { passive: true });
 
+    carousel.addEventListener("touchend", event => {
+        const difference =
+            event.changedTouches[0].clientX - touchStartX;
 
-    carousel.addEventListener("touchend", e => {
-
-        const diff =
-            e.changedTouches[0].clientX - touchStartX;
-
-
-        if (Math.abs(diff) > 50) {
-
-            show(current + (diff > 0 ? -1 : 1));
-
-            start();
-
+        if (Math.abs(difference) > 50) {
+            showSlide(currentSlide + (difference > 0 ? -1 : 1));
+            startRotation();
         }
-
     });
 
-
-    // Screenshot reviews open in lightbox.
-
-    reviewList.addEventListener("click", e => {
-
-        const img = e.target.closest("img");
-
-        if (img) {
-
-            openLightbox(
-                shotPaths,
-                Number(img.dataset.index)
-            );
-
-        }
-
-    });
-
+    // Hide controls if there is only one review.
 
     if (slides.length < 2) {
+        const controls = carousel.querySelector(".carousel-controls");
 
-        controls.hidden = true;
-
+        if (controls) {
+            controls.hidden = true;
+        }
     }
 
-
     updatePauseButton();
-
-    show(0);
-
-    start();
+    showSlide(0);
+    startRotation();
 
     setupReveal();
-
 }
 
+// ------------------------------------------------------
+// 11. IMAGE LIGHTBOX
+// ------------------------------------------------------
 
-// ======================================================
-// LIGHTBOX
-// ======================================================
+let lightboxImages = [];
+let lightboxIndex = 0;
 
+function openLightbox(images, startIndex = 0) {
+    if (!lightbox || !lightboxImage || !images.length) return;
 
-let lbImages = [];
-
-let lbIndex = 0;
-
-
-function openLightbox(images, start = 0) {
-
-    if (!lightbox || !lbImage) return;
-
-
-    lbImages = images;
-
-    lbIndex = start;
-
+    lightboxImages = images;
+    lightboxIndex = startIndex;
 
     lightbox.classList.toggle(
         "single",
-        images.length < 2
+        lightboxImages.length < 2
     );
 
-
-    showLightbox();
+    showLightboxImage();
 
     lightbox.classList.add("open");
-
     document.body.style.overflow = "hidden";
-
 }
 
+function showLightboxImage() {
+    if (!lightboxImage || !lightboxImages.length) return;
 
-function showLightbox() {
-
-    if (!lbImages.length || !lbImage) return;
-
-    lbImage.src = lbImages[lbIndex];
-
+    lightboxImage.src = lightboxImages[lightboxIndex];
 }
 
+function moveLightbox(direction) {
+    if (!lightboxImages.length) return;
 
-function moveLightbox(step) {
+    lightboxIndex =
+        (lightboxIndex + direction + lightboxImages.length)
+        % lightboxImages.length;
 
-    if (!lbImages.length) return;
-
-
-    lbIndex =
-        (lbIndex + step + lbImages.length) % lbImages.length;
-
-
-    showLightbox();
-
+    showLightboxImage();
 }
-
 
 function closeLightbox() {
-
     if (!lightbox) return;
 
     lightbox.classList.remove("open");
-
     document.body.style.overflow = "";
-
 }
 
-
 if (lightbox) {
+    const closeButton = lightbox.querySelector(".lb-close");
+    const previousButton = lightbox.querySelector(".lb-prev");
+    const nextButton = lightbox.querySelector(".lb-next");
 
-    lightbox.querySelector(".lb-close").onclick =
-        closeLightbox;
+    if (closeButton) {
+        closeButton.addEventListener("click", closeLightbox);
+    }
 
+    if (previousButton) {
+        previousButton.addEventListener("click", () => {
+            moveLightbox(-1);
+        });
+    }
 
-    lightbox.querySelector(".lb-prev").onclick =
-        () => moveLightbox(-1);
+    if (nextButton) {
+        nextButton.addEventListener("click", () => {
+            moveLightbox(1);
+        });
+    }
 
-
-    lightbox.querySelector(".lb-next").onclick =
-        () => moveLightbox(1);
-
-
-    lightbox.addEventListener("click", e => {
-
-        if (e.target === lightbox) {
+    lightbox.addEventListener("click", event => {
+        if (event.target === lightbox) {
             closeLightbox();
         }
-
     });
 
-
-    document.addEventListener("keydown", e => {
-
+    document.addEventListener("keydown", event => {
         if (!lightbox.classList.contains("open")) return;
 
-
-        if (e.key === "Escape") {
+        if (event.key === "Escape") {
             closeLightbox();
         }
 
-
-        if (e.key === "ArrowLeft") {
+        if (event.key === "ArrowLeft") {
             moveLightbox(-1);
         }
 
-
-        if (e.key === "ArrowRight") {
+        if (event.key === "ArrowRight") {
             moveLightbox(1);
         }
-
     });
 
+    // Swipe between images on mobile.
 
     let touchStartX = 0;
 
+    lightbox.addEventListener("touchstart", event => {
+        touchStartX = event.changedTouches[0].screenX;
+    }, { passive: true });
 
-    lightbox.addEventListener("touchstart", e => {
+    lightbox.addEventListener("touchend", event => {
+        const difference =
+            event.changedTouches[0].screenX - touchStartX;
 
-        touchStartX = e.changedTouches[0].screenX;
-
-    });
-
-
-    lightbox.addEventListener("touchend", e => {
-
-        const diff =
-            e.changedTouches[0].screenX - touchStartX;
-
-
-        if (Math.abs(diff) > 50) {
-
-            moveLightbox(diff > 0 ? -1 : 1);
-
+        if (Math.abs(difference) > 50) {
+            moveLightbox(difference > 0 ? -1 : 1);
         }
-
-    });
-
+    }, { passive: true });
 }
 
+// ------------------------------------------------------
+// 12. SCROLL REVEAL ANIMATIONS
+// ------------------------------------------------------
 
-// ======================================================
-// SCROLL REVEAL
-// ======================================================
+let revealObserver = null;
 
-
-const revealObserver = "IntersectionObserver" in window
-
-    ? new IntersectionObserver(entries => {
-
+if ("IntersectionObserver" in window) {
+    revealObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-
             if (entry.isIntersecting) {
-
                 entry.target.classList.add("visible");
-
                 revealObserver.unobserve(entry.target);
-
             }
-
         });
-
-    }, { threshold: 0.15 })
-
-    : null;
-
+    }, {
+        threshold: 0.15
+    });
+}
 
 function setupReveal() {
-
-    document.querySelectorAll(
-
+    const elements = document.querySelectorAll(
         ".about-inner, #reviews .carousel, .contact-inner, .card"
+    );
 
-    ).forEach((el, i) => {
+    elements.forEach((element, index) => {
+        if (element.classList.contains("reveal")) return;
 
-        if (el.classList.contains("reveal")) return;
+        element.classList.add("reveal");
 
-
-        el.classList.add("reveal");
-
-        el.style.setProperty(
+        element.style.setProperty(
             "--d",
-            `${(i % 5) * 0.08}s`
+            `${(index % 5) * 0.08}s`
         );
 
-
         if (revealObserver) {
-
-            revealObserver.observe(el);
-
+            revealObserver.observe(element);
         } else {
-
-            el.classList.add("visible");
-
+            element.classList.add("visible");
         }
-
     });
-
 }
 
+// ------------------------------------------------------
+// 13. FOOTER YEAR
+// ------------------------------------------------------
 
-// ======================================================
-// FOOTER YEAR
-// ======================================================
+const yearElement = document.getElementById("year");
 
-
-const yearEl = document.getElementById("year");
-
-if (yearEl) {
-
-    yearEl.textContent = new Date().getFullYear();
-
+if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
 }
 
-
-// ======================================================
-// START
-// ======================================================
-
+// ------------------------------------------------------
+// 14. START THE WEBSITE
+// ------------------------------------------------------
 
 setupReveal();
-
 renderReviews();
-
 loadProducts();
+
+console.log("✨ Dreess Code website is ready!");
