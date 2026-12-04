@@ -1,5 +1,5 @@
-
 from django.db import models
+
 
 class Product(models.Model):
 
@@ -52,6 +52,7 @@ class Product(models.Model):
         null=True
     )
 
+    # Keeping the original image field for existing products.
     image = models.ImageField(
         upload_to='products/',
         blank=True,
@@ -74,3 +75,21 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ProductImage(models.Model):
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='images'
+    )
+
+    image = models.ImageField(
+        upload_to='products/'
+    )
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Image for {self.product.name}"
