@@ -8,7 +8,7 @@
 
 // Local testing address. Replaced with the live address at deployment
 // (either "/api/products/" if Django serves this site, or the https:// API address).
-const API_URL = "http://127.0.0.1:8000/api/products/";
+const API_URL = "https://dreess-code.onrender.com/api/products/";
 const WHATSAPP_NUMBER = "919875496874";
 
 const REVIEW_ROTATE_MS = 6000;     // time each review stays on screen
