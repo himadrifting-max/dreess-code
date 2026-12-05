@@ -23,6 +23,8 @@
 
 <body>
 
+    <!-- HEADER -->
+
     <header>
         <div class="container header-inner">
 
@@ -126,6 +128,102 @@
                     </p>
 
                 </div>
+
+
+                <!-- CATEGORY FILTERS -->
+
+                <div class="category-filters" id="category-filters">
+
+                    <button class="category-btn active"
+                        type="button"
+                        data-category="all">
+                        All Products
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="dress">
+                        Dresses
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="Kurti">
+                        Kurtis
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="top">
+                        Tops
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="pant">
+                        Pants
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="jeans">
+                        Jeans
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="skirt">
+                        Skirts
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="bodycon">
+                        Bodycon
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="party_wear">
+                        Party Wear
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="winter">
+                        Winter Wear
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="Velvet">
+                        Velvet
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="jacket">
+                        Jackets
+                    </button>
+
+                    <button class="category-btn"
+                        type="button"
+                        data-category="other">
+                        Other
+                    </button>
+
+                </div>
+
+
+                <!-- PRODUCT COUNT -->
+
+                <p id="product-count"
+                    class="product-count"
+                    aria-live="polite">
+                </p>
+
+
+                <!-- DYNAMIC PRODUCT LIST -->
 
                 <div id="product-list" aria-live="polite"></div>
 
@@ -359,4 +457,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>
