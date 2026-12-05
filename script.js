@@ -1,6 +1,5 @@
 // ======================================================
 // DREESS CODE — MAIN JAVASCRIPT
-// Part 1 of 2
 // ======================================================
 
 // ------------------------------------------------------
@@ -46,6 +45,8 @@ const REVIEWS = [
 // ------------------------------------------------------
 
 const productList = document.getElementById("product-list");
+const categoryFilters = document.getElementById("category-filters");
+const productCount = document.getElementById("product-count");
 const reviewSection = document.getElementById("reviews");
 const reviewList = document.getElementById("review-list");
 
@@ -56,12 +57,11 @@ const siteHeader = document.querySelector("header");
 const navToggle = document.querySelector(".nav-toggle");
 
 let products = [];
+let activeCategory = "all";
 
 // ------------------------------------------------------
 // 4. SMALL HELPER FUNCTIONS
 // ------------------------------------------------------
-
-// Prevent unsafe HTML from being inserted into the page.
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -72,8 +72,6 @@ function escapeHTML(value) {
         "'": "&#39;"
     })[character]);
 }
-
-// Format prices using the Indian numbering system.
 
 function formatPrice(price) {
     const cleaned = String(price ?? "").replace(/,/g, "");
@@ -87,8 +85,6 @@ function formatPrice(price) {
     });
 }
 
-// Django returns image URLs. Keep absolute URLs unchanged.
-
 function getImageURL(image) {
     if (!image) return "";
 
@@ -98,8 +94,6 @@ function getImageURL(image) {
 
     return image;
 }
-
-// Display the size exactly as entered in Django.
 
 function getSizeDisplay(product) {
     if (product.size) {
@@ -207,9 +201,68 @@ if (siteHeader && navToggle) {
 }
 
 // ------------------------------------------------------
-// 7. CONNECT TO DJANGO
+// 7. CATEGORY FILTERS
 // ------------------------------------------------------
 
+function normaliseCategory(value) {
+    return String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_");
+}
+
+function setupCategoryFilters() {
+    if (!categoryFilters) return;
+
+    const buttons = categoryFilters.querySelectorAll(".category-btn");
+
+    buttons.forEach(button => {
+        const isActive =
+            normaliseCategory(button.dataset.category) === activeCategory;
+
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    categoryFilters.addEventListener("click", event => {
+        const button = event.target.closest(".category-btn");
+
+        if (!button || !categoryFilters.contains(button)) return;
+
+        activeCategory = normaliseCategory(
+            button.dataset.category || "all"
+        );
+
+        buttons.forEach(item => {
+            const isActive = item === button;
+            item.classList.toggle("active", isActive);
+            item.setAttribute("aria-pressed", String(isActive));
+        });
+
+        renderProducts();
+    });
+}
+
+function updateProductCount(visibleCount) {
+    if (!productCount) return;
+
+    if (products.length === 0) {
+        productCount.textContent = "New pieces coming soon.";
+        return;
+    }
+
+    if (activeCategory === "all") {
+        productCount.textContent =
+            `${visibleCount} ${visibleCount === 1 ? "piece" : "pieces"}`;
+    } else {
+        productCount.textContent =
+            `Showing ${visibleCount} of ${products.length} pieces`;
+    }
+}
+
+// ------------------------------------------------------
+// 8. CONNECT TO DJANGO
+// ------------------------------------------------------
 async function loadProducts() {
     if (!productList) return;
 
@@ -236,11 +289,10 @@ async function loadProducts() {
             categoryDisplay: product.category_display,
             size: product.size,
 
-            // Django: is_available = true means the item is available.
+            // Django: true means available.
             sold: !product.is_available,
 
-            // Support the current single-image API.
-            // We can expand this when the backend supports multiple images.
+            // Each product currently uses one primary image.
             images: product.image
                 ? [getImageURL(product.image)]
                 : []
@@ -262,18 +314,37 @@ async function loadProducts() {
 }
 
 // ------------------------------------------------------
-// 8. DISPLAY PRODUCTS
+// 9. DISPLAY PRODUCTS
 // ------------------------------------------------------
 
 function renderProducts() {
     if (!productList) return;
 
     if (products.length === 0) {
+        updateProductCount(0);
         showMessage("Our collection is getting ready. Check back soon! 💛");
         return;
     }
 
-    productList.innerHTML = products.map((product, index) => {
+    // Preserve original indexes for image/lightbox clicks.
+    const visibleProducts = products
+        .map((product, index) => ({ product, index }))
+        .filter(({ product }) =>
+            activeCategory === "all" ||
+            normaliseCategory(product.category) === activeCategory
+        );
+
+    updateProductCount(visibleProducts.length);
+
+    if (visibleProducts.length === 0) {
+        showMessage(
+            "No products in this category just yet. Please explore All Products. 💛"
+        );
+        return;
+    }
+
+    productList.innerHTML = visibleProducts.map(({ product, index }) => {
+
         const message = encodeURIComponent(
             `Hi! I'd like to enquire about ${product.name}.`
         );
@@ -345,13 +416,8 @@ function renderProducts() {
     setupReveal();
 }
 
-// ======================================================
-// DREESS CODE — MAIN JAVASCRIPT
-// Part 2 of 2
-// ======================================================
-
 // ------------------------------------------------------
-// 9. PRODUCT IMAGE INTERACTIONS
+// 10. PRODUCT IMAGE INTERACTIONS
 // ------------------------------------------------------
 
 if (productList) {
@@ -373,7 +439,7 @@ if (productList) {
 }
 
 // ------------------------------------------------------
-// 10. CUSTOMER REVIEW CAROUSEL
+// 11. CUSTOMER REVIEW CAROUSEL
 // ------------------------------------------------------
 
 function renderReviews() {
@@ -382,6 +448,7 @@ function renderReviews() {
     }
 
     reviewList.innerHTML = REVIEWS.map(review => {
+
         const text = typeof review === "string"
             ? review
             : review.text;
@@ -414,6 +481,7 @@ function renderReviews() {
 
     let currentSlide = 0;
     let rotationTimer = null;
+
     let paused = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -465,267 +533,273 @@ function renderReviews() {
         }, REVIEW_ROTATE_MS);
     }
 
-    function updatePauseButton() {
-        if (!pauseButton) return;
+}
+    async function loadProducts() {
+    if (!productList) return;
 
-        pauseButton.textContent = paused ? "Play" : "Pause";
+    showMessage("✨ Bringing our latest collection to you...");
 
-        pauseButton.setAttribute(
-            "aria-label",
-            paused ? "Start review rotation" : "Pause review rotation"
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error(`Server responded with ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("The API did not return a product list.");
+        }
+
+        products = data.map(product => ({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            category: product.category,
+            categoryDisplay: product.category_display,
+            size: product.size,
+
+            // Django: true means available.
+            sold: !product.is_available,
+
+            // Each product currently uses one primary image.
+            images: product.image
+                ? [getImageURL(product.image)]
+                : []
+        })).filter(product => product.name);
+
+        console.log("Dreess Code products:", products);
+
+        renderProducts();
+
+    } catch (error) {
+        console.error("Django connection error:", error);
+
+        showMessage(
+            "We couldn't load the collection just now. Please try again!",
+            "Try again ↻",
+            loadProducts
         );
     }
+}
 
-    if (previousButton) {
-        previousButton.addEventListener("click", () => {
-            showSlide(currentSlide - 1);
-            startRotation();
-        });
+// ------------------------------------------------------
+// 9. DISPLAY PRODUCTS
+// ------------------------------------------------------
+
+function renderProducts() {
+    if (!productList) return;
+
+    if (products.length === 0) {
+        updateProductCount(0);
+        showMessage("Our collection is getting ready. Check back soon! 💛");
+        return;
     }
 
-    if (nextButton) {
-        nextButton.addEventListener("click", () => {
-            showSlide(currentSlide + 1);
-            startRotation();
-        });
+    // Preserve original indexes for image/lightbox clicks.
+    const visibleProducts = products
+        .map((product, index) => ({ product, index }))
+        .filter(({ product }) =>
+            activeCategory === "all" ||
+            normaliseCategory(product.category) === activeCategory
+        );
+
+    updateProductCount(visibleProducts.length);
+
+    if (visibleProducts.length === 0) {
+        showMessage(
+            "No products in this category just yet. Please explore All Products. 💛"
+        );
+        return;
     }
 
-    if (dotsBox) {
-        dotsBox.addEventListener("click", event => {
-            const clickedDot = event.target.closest("button");
-            const index = dots.indexOf(clickedDot);
+    productList.innerHTML = visibleProducts.map(({ product, index }) => {
 
-            if (index !== -1) {
-                showSlide(index);
-                startRotation();
-            }
-        });
-    }
+        const message = encodeURIComponent(
+            `Hi! I'd like to enquire about ${product.name}.`
+        );
 
-    if (pauseButton) {
-        pauseButton.addEventListener("click", () => {
-            paused = !paused;
-            updatePauseButton();
-            startRotation();
-        });
-    }
+        const whatsappLink =
+            `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
 
-    // Pause when visitors hover over or focus the carousel.
+        const sizeDisplay = getSizeDisplay(product);
 
-    carousel.addEventListener("mouseenter", stopRotation);
-    carousel.addEventListener("mouseleave", startRotation);
-    carousel.addEventListener("focusin", stopRotation);
-    carousel.addEventListener("focusout", startRotation);
+        const priceHTML = product.price
+            ? `<p class="price">₹${escapeHTML(formatPrice(product.price))}</p>`
+            : "";
 
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            stopRotation();
-        } else {
-            startRotation();
-        }
-    });
+        const sizeHTML = sizeDisplay
+            ? `<div class="sizes">
+                   <span class="sizes-label">${escapeHTML(sizeDisplay)}</span>
+               </div>`
+            : "";
 
-    // Mobile swipe support.
+        const imageHTML = product.images.length
+            ? `<img
+                    class="main-img"
+                    src="${escapeHTML(product.images[0])}"
+                    alt="${escapeHTML(product.name)}"
+                    data-photo="0"
+                    loading="lazy"
+                    data-product-index="${index}"
+               >`
+            : `<div class="product-image-placeholder">
+                   <span>Photo coming soon ✨</span>
+               </div>`;
 
-    let touchStartX = 0;
+        const actionHTML = product.sold
+            ? `<span class="btn sold-btn" aria-disabled="true">Sold out</span>`
+            : `<a
+                    class="btn btn-outline"
+                    href="${whatsappLink}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+               >Enquire on WhatsApp</a>`;
 
-    carousel.addEventListener("touchstart", event => {
-        touchStartX = event.changedTouches[0].clientX;
-    }, { passive: true });
+        return `
+            <article
+                class="card${product.sold ? " sold" : ""}"
+                data-product="${index}"
+            >
+                <div class="card-media">
+                    ${product.sold
+                        ? '<span class="sold-badge">Sold out</span>'
+                        : ""
+                    }
 
-    carousel.addEventListener("touchend", event => {
-        const difference =
-            event.changedTouches[0].clientX - touchStartX;
+                    ${imageHTML}
+                </div>
 
-        if (Math.abs(difference) > 50) {
-            showSlide(currentSlide + (difference > 0 ? -1 : 1));
-            startRotation();
-        }
-    });
+                <div class="card-body">
+                    <h3>${escapeHTML(product.name)}</h3>
+                    ${priceHTML}
+                    ${sizeHTML}
 
-    // Hide controls if there is only one review.
-
-    if (slides.length < 2) {
-        const controls = carousel.querySelector(".carousel-controls");
-
-        if (controls) {
-            controls.hidden = true;
-        }
-    }
-
-    updatePauseButton();
-    showSlide(0);
-    startRotation();
+                    <div class="card-action">
+                        ${actionHTML}
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("");
 
     setupReveal();
 }
 
 // ------------------------------------------------------
-// 11. IMAGE LIGHTBOX
+// 10. PRODUCT IMAGE INTERACTIONS
 // ------------------------------------------------------
 
-let lightboxImages = [];
-let lightboxIndex = 0;
+if (productList) {
+    productList.addEventListener("click", event => {
+        const image = event.target.closest(".main-img");
 
-function openLightbox(images, startIndex = 0) {
-    if (!lightbox || !lightboxImage || !images.length) return;
+        if (!image) return;
 
-    lightboxImages = images;
-    lightboxIndex = startIndex;
+        const card = image.closest(".card");
+        if (!card) return;
 
-    lightbox.classList.toggle(
-        "single",
-        lightboxImages.length < 2
-    );
+        const productIndex = Number(card.dataset.product);
+        const product = products[productIndex];
 
-    showLightboxImage();
+        if (!product || !product.images.length) return;
 
-    lightbox.classList.add("open");
-    document.body.style.overflow = "hidden";
+        openLightbox(product.images, 0);
+    });
 }
 
-function showLightboxImage() {
-    if (!lightboxImage || !lightboxImages.length) return;
+// ------------------------------------------------------
+// 11. CUSTOMER REVIEW CAROUSEL
+// ------------------------------------------------------
 
-    lightboxImage.src = lightboxImages[lightboxIndex];
-}
-
-function moveLightbox(direction) {
-    if (!lightboxImages.length) return;
-
-    lightboxIndex =
-        (lightboxIndex + direction + lightboxImages.length)
-        % lightboxImages.length;
-
-    showLightboxImage();
-}
-
-function closeLightbox() {
-    if (!lightbox) return;
-
-    lightbox.classList.remove("open");
-    document.body.style.overflow = "";
-}
-
-if (lightbox) {
-    const closeButton = lightbox.querySelector(".lb-close");
-    const previousButton = lightbox.querySelector(".lb-prev");
-    const nextButton = lightbox.querySelector(".lb-next");
-
-    if (closeButton) {
-        closeButton.addEventListener("click", closeLightbox);
+function renderReviews() {
+    if (!reviewSection || !reviewList || REVIEWS.length === 0) {
+        return;
     }
 
-    if (previousButton) {
-        previousButton.addEventListener("click", () => {
-            moveLightbox(-1);
+    reviewList.innerHTML = REVIEWS.map(review => {
+
+        const text = typeof review === "string"
+            ? review
+            : review.text;
+
+        const author = typeof review === "object" && review.author
+            ? `<figcaption>${escapeHTML(review.author)}</figcaption>`
+            : "";
+
+        return `
+            <figure class="review-slide">
+                <blockquote>
+                    ${escapeHTML(text)}
+                </blockquote>
+                ${author}
+            </figure>
+        `;
+    }).join("");
+
+    reviewSection.hidden = false;
+
+    const carousel = document.getElementById("review-carousel");
+    const previousButton = document.getElementById("review-prev");
+    const nextButton = document.getElementById("review-next");
+    const dotsBox = document.getElementById("review-dots");
+    const pauseButton = document.getElementById("review-pause");
+
+    const slides = [...reviewList.children];
+
+    if (!carousel || slides.length === 0) return;
+
+    let currentSlide = 0;
+    let rotationTimer = null;
+
+    let paused = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    // Create one navigation dot for each review.
+
+    if (dotsBox) {
+        dotsBox.innerHTML = slides.map((_, index) => `
+            <button
+                type="button"
+                aria-label="Show customer review ${index + 1}"
+            ></button>
+        `).join("");
+    }
+
+    const dots = dotsBox ? [...dotsBox.children] : [];
+
+    function showSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === currentSlide);
+
+            slide.setAttribute(
+                "aria-hidden",
+                String(i !== currentSlide)
+            );
+        });
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle("active", i === currentSlide);
         });
     }
 
-    if (nextButton) {
-        nextButton.addEventListener("click", () => {
-            moveLightbox(1);
-        });
+    function stopRotation() {
+        clearInterval(rotationTimer);
+        rotationTimer = null;
     }
 
-    lightbox.addEventListener("click", event => {
-        if (event.target === lightbox) {
-            closeLightbox();
-        }
-    });
+    function startRotation() {
+        stopRotation();
 
-    document.addEventListener("keydown", event => {
-        if (!lightbox.classList.contains("open")) return;
-
-        if (event.key === "Escape") {
-            closeLightbox();
+        if (slides.length < 2 || paused || document.hidden) {
+            return;
         }
 
-        if (event.key === "ArrowLeft") {
-            moveLightbox(-1);
-        }
-
-        if (event.key === "ArrowRight") {
-            moveLightbox(1);
-        }
-    });
-
-    // Swipe between images on mobile.
-
-    let touchStartX = 0;
-
-    lightbox.addEventListener("touchstart", event => {
-        touchStartX = event.changedTouches[0].screenX;
-    }, { passive: true });
-
-    lightbox.addEventListener("touchend", event => {
-        const difference =
-            event.changedTouches[0].screenX - touchStartX;
-
-        if (Math.abs(difference) > 50) {
-            moveLightbox(difference > 0 ? -1 : 1);
-        }
-    }, { passive: true });
-}
-
-// ------------------------------------------------------
-// 12. SCROLL REVEAL ANIMATIONS
-// ------------------------------------------------------
-
-let revealObserver = null;
-
-if ("IntersectionObserver" in window) {
-    revealObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, {
-        threshold: 0.15
-    });
-}
-
-function setupReveal() {
-    const elements = document.querySelectorAll(
-        ".about-inner, #reviews .carousel, .contact-inner, .card"
-    );
-
-    elements.forEach((element, index) => {
-        if (element.classList.contains("reveal")) return;
-
-        element.classList.add("reveal");
-
-        element.style.setProperty(
-            "--d",
-            `${(index % 5) * 0.08}s`
-        );
-
-        if (revealObserver) {
-            revealObserver.observe(element);
-        } else {
-            element.classList.add("visible");
-        }
-    });
-}
-
-// ------------------------------------------------------
-// 13. FOOTER YEAR
-// ------------------------------------------------------
-
-const yearElement = document.getElementById("year");
-
-if (yearElement) {
-    yearElement.textContent = new Date().getFullYear();
-}
-
-// ------------------------------------------------------
-// 14. START THE WEBSITE
-// ------------------------------------------------------
-
-setupReveal();
-renderReviews();
-loadProducts();
-
-console.log("✨ Dreess Code website is ready!");
+        rotationTimer = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, REVIEW_ROTATE_MS);
+    }}
