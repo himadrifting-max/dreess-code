@@ -532,7 +532,6 @@ function renderReviews() {
             showSlide(currentSlide + 1);
         }, REVIEW_ROTATE_MS);
     }
-
 }
     async function loadProducts() {
     if (!productList) return;
