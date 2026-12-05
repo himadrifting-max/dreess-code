@@ -26,9 +26,12 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY is missing from .env")
 
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "127.0.0.1,localhost"
+).split(",")
 
 
 # =====================================================
@@ -207,14 +210,36 @@ STORAGES = {
 # CORS CONFIGURATION
 # =====================================================
 
+# CORS configuration
+
 CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
+    "https://dreesscode.in",
+    "https://www.dreesscode.in",
 ]
 
+# CSRF protection
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://dreesscode.in",
+    "https://www.dreesscode.in",
+]
 
 # =====================================================
 # DEFAULT PRIMARY KEY
 # =====================================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# Production security settings
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
+
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
