@@ -991,3 +991,386 @@ body:has(.lightbox.open) {
         font-size: 12px;
     }
 }
+/* ==========================================================================
+   Dreess Code: extras.css
+   Add AFTER style.css:  <link rel="stylesheet" href="extras.css">
+   Only adds new things (cart, loading skeletons, category fade, Show more).
+   Uses the colour variables from style.css, with fallbacks.
+   ========================================================================== */
+
+
+/* ---------- Category switch: grid fades out and back in ---------- */
+#product-list {
+    transition: opacity 0.18s ease;
+}
+
+#product-list.is-switching {
+    opacity: 0;
+}
+
+
+/* ---------- Product card buttons (Add to cart + Enquire) ---------- */
+.card-action {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.card-action .btn {
+    width: 100%;
+}
+
+button.btn:not(.btn-outline):hover {
+    background: var(--gold-deep, #8a6a2e);
+    border-color: var(--gold-deep, #8a6a2e);
+}
+
+
+/* ---------- Show more ---------- */
+.load-more {
+    text-align: center;
+}
+
+.load-more:not(:empty) {
+    margin-top: clamp(48px, 6vw, 72px);
+}
+
+button.btn.btn-outline:hover {
+    color: var(--ivory, #fbf8f2);
+    background: var(--ink, #211810);
+    border-color: var(--ink, #211810);
+}
+
+
+/* ---------- Product with no photo yet ---------- */
+.product-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+    font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--muted, #76675a);
+    background: var(--beige, #e8dccb);
+}
+
+
+/* ---------- Loading placeholders ---------- */
+.skeleton-card .skeleton-img {
+    aspect-ratio: 3 / 4;
+    background: var(--beige, #e8dccb);
+}
+
+.skeleton-card .skeleton-line {
+    width: 70%;
+    height: 14px;
+    margin-top: 16px;
+    background: var(--beige, #e8dccb);
+}
+
+.skeleton-card .skeleton-line.short {
+    width: 35%;
+}
+
+.skeleton-img,
+.skeleton-line {
+    animation: skeletonPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes skeletonPulse {
+    0%, 100% { opacity: 0.5; }
+    50%      { opacity: 1; }
+}
+
+
+/* ---------- Reviews: long testimonials need a calmer size ---------- */
+.review-slide blockquote {
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+
+/* ---------- Cart: floating button ---------- */
+.cart-fab {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    font: 500 0.95rem/1 var(--font-sans, "Jost", Arial, sans-serif);
+    letter-spacing: 0.04em;
+    color: var(--ivory, #fbf8f2);
+    background: var(--ink, #211810);
+    border: 1px solid var(--ink, #211810);
+    box-shadow: 0 10px 30px -14px rgba(33, 24, 16, 0.5);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.cart-fab:hover {
+    background: var(--gold-deep, #8a6a2e);
+}
+
+.cart-fab[hidden] {
+    display: none;
+}
+
+.cart-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 0.8rem;
+    color: var(--ink, #211810);
+    background: var(--gold, #b08d4a);
+    border-radius: 11px;
+}
+
+
+/* ---------- Cart: drawer ---------- */
+.cart-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(26, 18, 12, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.cart-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.cart-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 420px);
+    background: var(--ivory, #fbf8f2);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0.4s;
+}
+
+.cart-drawer.open {
+    transform: none;
+    visibility: visible;
+}
+
+body.cart-open {
+    overflow: hidden;
+}
+
+.cart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line, rgba(61, 46, 34, 0.16));
+}
+
+.cart-head h2 {
+    font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+    font-size: 1.9rem;
+    font-weight: 500;
+}
+
+.cart-close {
+    width: 44px;
+    height: 44px;
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--ink, #211810);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 24px;
+}
+
+.cart-empty {
+    padding: 56px 0;
+    text-align: center;
+    font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+    font-size: 1.3rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--muted, #76675a);
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line, rgba(61, 46, 34, 0.16));
+}
+
+.cart-item-img {
+    width: 64px;
+    height: 86px;
+    object-fit: cover;
+    background: var(--beige, #e8dccb);
+}
+
+.cart-item-name {
+    font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.cart-item-meta {
+    margin-top: 2px;
+    font-size: 0.85rem;
+    color: var(--muted, #76675a);
+}
+
+.cart-item-price {
+    margin-top: 2px;
+    font-weight: 500;
+    color: var(--gold-deep, #8a6a2e);
+}
+
+.cart-qty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.cart-qty > button:not(.cart-remove) {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--ink, #211810);
+    background: none;
+    border: 1px solid var(--line, rgba(61, 46, 34, 0.16));
+    cursor: pointer;
+    transition: border-color 0.25s ease;
+}
+
+.cart-qty > button:not(.cart-remove):hover {
+    border-color: var(--gold, #b08d4a);
+}
+
+.cart-qty > span {
+    min-width: 24px;
+    text-align: center;
+}
+
+.cart-remove {
+    margin-left: auto;
+    font: 400 0.85rem/1 var(--font-sans, "Jost", Arial, sans-serif);
+    color: var(--muted, #76675a);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.cart-remove:hover {
+    color: var(--ink, #211810);
+}
+
+.cart-foot {
+    padding: 20px 24px calc(20px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line, rgba(61, 46, 34, 0.16));
+}
+
+.cart-foot[hidden],
+.cart-total[hidden] {
+    display: none;
+}
+
+.cart-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+    font-size: 1.4rem;
+}
+
+.cart-note {
+    margin: 8px 0 18px;
+    font-size: 0.85rem;
+    color: var(--muted, #76675a);
+}
+
+.cart-foot .btn {
+    width: 100%;
+}
+
+.cart-clear {
+    display: block;
+    margin: 14px auto 0;
+    font: 400 0.9rem/1 var(--font-sans, "Jost", Arial, sans-serif);
+    color: var(--muted, #76675a);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+
+/* ---------- Cart: confirmation message ---------- */
+.cart-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 90;
+    max-width: min(90vw, 420px);
+    padding: 12px 20px;
+    font-size: 0.92rem;
+    text-align: center;
+    color: var(--ivory, #fbf8f2);
+    background: var(--ink, #211810);
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.cart-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.cart-toast:empty {
+    display: none;
+}
+
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #product-list,
+    .cart-overlay,
+    .cart-drawer,
+    .cart-toast,
+    .cart-fab {
+        transition: none;
+    }
+
+    .skeleton-img,
+    .skeleton-line {
+        animation: none;
+    }
+}
