@@ -10,8 +10,9 @@ venv/
 db.sqlite3
 
 # Secrets 
-.env 
-
+.env
+.env.*
+backend/.env
 # Generated files
 staticfiles/
 media/
